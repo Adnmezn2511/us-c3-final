@@ -158,7 +158,7 @@ def getGraph(request):
 def test_api(request):
     return Response({"test" : "Hello from Django!"})
 
-@api_view(['GET'])
+@api_view(['POST'])
 def getMultipatientGraph(request):
     """
     Vue pour tester la génération d'un graphe multiplex à partir de données multipatients.
