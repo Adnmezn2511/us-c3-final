@@ -11,6 +11,7 @@ import json
 import os
 from app.utils.misc import delete_zip_file
 from django.conf import settings
+import plotly.graph_objects as go
 
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,7 @@ log_zip_dir = os.path.join(input_dir, 'log_zip')
 
 def display_graph(request, graph_id):
     graph_record = get_object_or_404(GraphHistory, pk=graph_id)
-    fig = pio.from_json(graph_record.graph_json)
+    fig = go.Figure(graph_record.graph_json)
     graph_html = fig.to_html(full_html=False)
     context = {
         'graph_html': graph_html,
@@ -35,7 +36,7 @@ def list_graphs(request):
     figures = []
     for record in graph_records:
         if record.graph_json:
-            fig = pio.from_json(record.graph_json)
+            fig = go.Figure(record.graph_json)
             figures.append(fig.to_dict())
     return Response(figures)
 
