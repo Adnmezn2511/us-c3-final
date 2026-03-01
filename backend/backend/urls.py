@@ -6,12 +6,12 @@ from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('app.urls')),  # Inclut les routes de l'application
+    path('', include('app.urls')),
     path("api/", include("app.urls")),
     path('history/', include('history.urls')),
     path("", include("history.urls")),
     path("api/", include("history.urls")),
-    #re_path(r'^.*', TemplateView.as_view(template_name='index.html')), # routes react
+    re_path(r'^.*', TemplateView.as_view(template_name='index.html')),
 ]
 
 if settings.DEBUG:
