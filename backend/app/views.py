@@ -147,8 +147,8 @@ def getGraph(request):
     except ValueError:
         return Response({"error": "Invalid parameters"}, status=400)
     
+    # Run the itRWR algorithm and set the result to an interactive graph figure for plotly
     fig = run_itRWR(log_zip_dir, input_zip_path, result_dir, liste_seeds, nb_iterations, nb_nodes_per_layer, restart, user, title)
-            
 
     print("Done !")
 
