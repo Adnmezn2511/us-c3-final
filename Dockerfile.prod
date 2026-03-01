@@ -23,7 +23,7 @@ RUN pip install --no-cache-dir gunicorn==23.0.0
 RUN pip install --no-cache-dir whitenoise==6.9.0
 
 ENV DJANGO_SETTINGS_MODULE=backend.settingsprod
-RUN python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())' > key
+RUN python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())' >> key
 
 RUN python manage.py collectstatic --noinput
 RUN python manage.py makemigrations
@@ -34,6 +34,7 @@ FROM python:3.13-slim
 WORKDIR /app
 
 ENV PYTHONUNBUFFERED=1 
+
 ENV DJANGO_SETTINGS_MODULE=backend.settingsprod
 
 COPY --from=backbuild /app/backend .
@@ -41,18 +42,4 @@ COPY --from=backbuild /usr/local/lib/python3.13/site-packages/ /usr/local/lib/py
 COPY --from=backbuild /usr/local/bin/ /usr/local/bin/
 
 EXPOSE 8000
-
-# Configuration Gunicorn optimisée pour calculs longs
-CMD ["gunicorn", \
-     "--bind", "0.0.0.0:8000", \
-     "--workers", "4", \
-     "--worker-class", "sync", \
-     "--timeout", "300", \
-     "--graceful-timeout", "30", \
-     "--keep-alive", "5", \
-     "--max-requests", "1000", \
-     "--max-requests-jitter", "100", \
-     "--access-logfile", "-", \
-     "--error-logfile", "-", \
-     "--log-level", "info", \
-     "backend.wsgi:application"]
+CMD ["gunicorn", "--bind", ":8000", "--workers", "4", "backend.wsgi:application"]
