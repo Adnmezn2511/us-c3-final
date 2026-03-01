@@ -158,6 +158,17 @@ def getGraph(request):
 def test_api(request):
     return Response({"test" : "Hello from Django!"})
 
+@api_view(['GET'])
+def getMultipatientGraph(request):
+    """
+    Vue pour tester la génération d'un graphe multiplex à partir de données multipatients.
+    """
+    # Ici, vous pouvez ajouter la logique pour générer le graphe multiplex à partir des données multipatients
+    # Par exemple, vous pouvez lire les données depuis un fichier, les traiter et créer un graphe multiplex
+
+    # Pour l'instant, nous allons simplement retourner une réponse de test
+    return Response({"message": "Multipatient graph generated successfully!"})
+
 def download_zip(request, id):
 
     if not os.path.exists(log_zip_dir):
