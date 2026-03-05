@@ -81,6 +81,32 @@ async function uploadFile(file) {
 }
 
 /**
+ * Upload a TSV seeds file
+ * @url /upload-seed
+ * @param {File} file - The TSV file to upload.
+ * @returns nothing
+ */
+async function uploadSeedFile(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+        const response = await fetch(apiUrl + "upload-seed", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!response.ok) {
+            throw new Error(`Upload failed: ${response.statusText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error("Error uploading seed file:", error);
+        throw error;
+    }
+}
+
+/**
  * Download a zip file
  * @url /download-html
  * @param {String} name - The name of the file to download.
@@ -140,4 +166,4 @@ async function deleteGraph(id) {
         console.error('Error:', err);
     }
 }
-export { GraphJson, testapi, uploadFile, downloadZip, getHistory, deleteGraph };
+export { GraphJson, testapi, uploadFile, uploadSeedFile, downloadZip, getHistory, deleteGraph };
