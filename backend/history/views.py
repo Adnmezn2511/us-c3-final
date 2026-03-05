@@ -43,6 +43,17 @@ class GraphHistoryList(generics.ListAPIView):
     queryset = GraphHistory.objects.all().order_by('-created_at')
     serializer_class = GraphHistorySerializer
 
+class GraphHistoryDetail(generics.RetrieveAPIView):
+    """
+    Vue API pour récupérer un graphe unique par son ID.
+    
+    Méthode : GET /api/graph-histories/<id>/
+    Retourne : les données JSON complètes du graphe (graph_json, parameters, etc.)
+    Erreur 404 si l'ID n'existe pas.
+    """
+    queryset = GraphHistory.objects.all()
+    serializer_class = GraphHistorySerializer
+
 # Fonction pour supprimer un fichier zip spécifique
 def delete_zip_file(zip_dir, filename):
     zip_path = os.path.join(zip_dir, filename)
