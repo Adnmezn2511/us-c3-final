@@ -120,6 +120,34 @@ def upload_zip(request):
     return JsonResponse({"message": "File uploaded successfully"}, status=200)
 
 @api_view(["POST"])
+def upload_seed(request):
+    """
+    Upload un fichier en .TSV de seeds, vers le chemin seeds_path
+    args: un fichier .TSV contenant les seeds
+    return: un status selon la reussite
+    """
+    # Vérifier si un fichier est présent dans la requête
+    if 'file' not in request.FILES:
+        return JsonResponse({"error": "A file is required"}, status=400)
+    
+    seed_file = request.FILES['file']
+
+    # Vérifier si le fichier est bien un TSV
+    if not seed_file.name.endswith(".tsv"):
+        return JsonResponse({"error": "Only TSV files are allowed"}, status=400)
+
+    # Définir le chemin de destination (racine du projet)
+    new_filename = "seeds.tsv"
+    seeds_path = os.path.join(current_zip_dir, new_filename)
+
+    # Sauvegarder le fichier à la racine du projet
+    with open(seeds_path, "wb") as f:
+        f.write(seed_file.read())
+
+    # Répondre avec un code 200 (OK)
+    return JsonResponse({"message": "Seed file uploaded successfully"}, status=200)
+
+@api_view(["POST"])
 def getGraph(request):
     """
     Prends des arguments, lance le itRWR et renvoie le graphe resultant
