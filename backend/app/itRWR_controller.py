@@ -116,4 +116,25 @@ def run_itRWR(log_zip_dir, input_zip_path, result_dir, liste_seeds, nb_iteration
 
     return fig
 
+def run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient_seeds, nb_iterations, nb_nodes_per_layer, restart, user):
+    """
+    Runs the itRWR algorithm on a multiplex for multiple patients.
+    
+    Params:
+      dico_patient_seeds: Dictionnary patient -> list of seeds {str: [str]}.
+      nb_iterations: Number of iterations.
+      nb_nodes_per_layer: Nodes per layer for the final graph.
+      
+    Returns:
+      A dictionary of interactive graphs created from the results, one per patient.
+    """
+
+    figs = {}
+    for patient, seeds in dico_patient_seeds.items():
+        print(f"Running itRWR for patient: {patient} with seeds: {seeds}")
+        fig = run_itRWR(log_zip_dir, input_zip_path, result_dir, seeds, nb_iterations, nb_nodes_per_layer, restart, user, f"patient_{patient}")
+        figs[patient] = fig
+
+    return figs
+
     
