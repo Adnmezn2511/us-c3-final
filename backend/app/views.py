@@ -161,13 +161,34 @@ def test_api(request):
 @api_view(['POST'])
 def getMultipatientGraph(request):
     """
-    Vue pour tester la génération d'un graphe multiplex à partir de données multipatients.
-    """
-    # Ici, vous pouvez ajouter la logique pour générer le graphe multiplex à partir des données multipatients
-    # Par exemple, vous pouvez lire les données depuis un fichier, les traiter et créer un graphe multiplex
+    Prends des arguments, lance le itRWR sur plusieurs patients avec toutes leurs seeds et renvoie les graphes resultants
+    dico_patient_seeds : dictionnaire patient -> liste de seeds {str: [str]}
+    steps : nombre d'iterations int
+    top : nombre de noeuds par couche int
+    restart : restart probabilite de depart float
+    user : user str
+    title : title str
+    """ 
+    data = request.data
+    dico_patient_seeds = data.get("dico_patient_seeds", {})
+    nb_iterations = data.get("steps", 5)
+    nb_nodes_per_layer = data.get("top", 10)
+    restart = data.get("restart", 0.7)
+    user = data.get("user", "user")
+    
+    try:
+        nb_iterations = int(nb_iterations)
+        nb_nodes_per_layer = int(nb_nodes_per_layer)
+        restart = float(restart)
+    except ValueError:
+        return Response({"error": "Invalid parameters"}, status=400)
+    
+    # Run the itRWR algorithm and set the result to an interactive graph figure for plotly
+    figs = run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient_seeds, nb_iterations, nb_nodes_per_layer, restart, user)
 
-    # Pour l'instant, nous allons simplement retourner une réponse de test
-    return Response({"message": "Multipatient graph generated successfully!"})
+    print("Done !")
+
+    return Response([fig.to_dict() for fig in figs])
 
 def download_zip(request, id):
 
