@@ -1,0 +1,116 @@
+import { use } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import Alert from "./Alert";
+
+function MultiplexSeedLOAD() {
+    useEffect(() => {
+        document.title = "GM | Seed upload";
+    }, []);
+
+    const navigate = useNavigate();
+    const location = useLocation();  
+    const { tsvDict } = location.state || {};
+    const [file, setFile] = useState(null);
+    const [fileName, setFileName] = useState("");
+    const [showAlert, setShowAlert] = useState(false);
+
+    const closeAlert = () => setShowAlert(false);
+
+    const fileSelect = (e) => {
+        const selectedFile = e.target.files[0];
+        if (selectedFile) {
+            setFile(selectedFile);
+            setFileName(selectedFile.name);
+        }
+    };
+
+
+    const rmFile = () => {
+        setFile(null);
+        setFileName("");  
+        document.getElementById("m-s-l-import").value = "";
+    };
+
+    const readSeedFile = (file) => {
+        const dict = {};
+        file.async("text").then((content) => {
+            const lines = content.split("\n");
+            lines.shift(); // Remove header line
+            lines.map(line => {
+                const [patientId, seed] = line.split("\t");
+                if (!dict[patientId]) {
+                    dict[patientId] = new Set();
+                }
+                dict[patientId].add(seed);
+            });
+        });
+        return dict;
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        
+        if (!file) {
+            setShowAlert(true);
+        } else {
+            try {
+                // Upload du fichier TSV vers le backend Django
+                const response = await uploadSeedFile(file);
+                console.log("Upload Successful!");
+
+                const { seedDict } = await readSeedFile(file);
+                console.log("dict:", seedDict);
+
+                navigate("/multiplex/multipatient_choice", {
+                    state: { tsvDict: tsvDict, seedDict: seedDict },
+                });
+                
+            } catch (error) {
+                console.error("Erreur lors de l'extraction du fichier TSV", error);
+            }
+        }
+    }
+
+    return (
+        <div className="multiplex-seed-load-container">
+            <form className="m-s-l-form" onSubmit={handleSubmit()}>
+                <h2>Load your seed file</h2>
+                <p>(.tsv only)</p>
+                {/* Bouton Dépôt fichier */}
+                <label
+                    htmlFor="m-s-l-import"
+                    className={`m-s-l-import ${fileName ? "active" : ""}`}
+                >
+                    {fileName ? fileName : "File Deposit"}
+                    {file && (
+                    <div className="m-s-l-rm-file" onClick={rmFile}>
+                        <i className="fas fa-times"></i>
+                    </div>
+                    )}
+                </label>
+
+                <input
+                    type="file"
+                    id="m-s-l-import"
+                    accept=".tsv"
+                    onChange={fileSelect}
+                />
+
+                <a onClick={handleSubmit} className="m-s-l-seed">
+                    <i className="fas fa-chevron-right fa-xs"></i>
+                    <i className="fas fa-chevron-right fa-xs"></i>
+                    <i className="fas fa-chevron-right fa-xs"></i>
+                </a>
+            </form>
+            {showAlert && (
+                <Alert
+                    message="Veuillez déposer une seed au format tsv avant de continuer"
+                    onClose={closeAlert}
+                />
+            )}
+        </div>
+    )
+}
+
+export default MultiplexSeedLOAD;
