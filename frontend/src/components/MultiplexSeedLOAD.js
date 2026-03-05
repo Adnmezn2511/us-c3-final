@@ -1,6 +1,6 @@
-import { use } from "react";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { uploadSeedFile } from "../apiService";
 import Alert from "./Alert";
 
 function MultiplexSeedLOAD() {
@@ -32,19 +32,25 @@ function MultiplexSeedLOAD() {
         document.getElementById("m-s-l-import").value = "";
     };
 
-    const readSeedFile = (file) => {
+    const readSeedFile = async (file) => {
         const dict = {};
-        file.async("text").then((content) => {
-            const lines = content.split("\n");
-            lines.shift(); // Remove header line
-            lines.map(line => {
-                const [patientId, seed] = line.split("\t");
-                if (!dict[patientId]) {
-                    dict[patientId] = new Set();
-                }
-                dict[patientId].add(seed);
-            });
+        const content = await file.text();
+        const lines = content.split(/\r?\n/).filter(Boolean);
+
+        lines.forEach((line) => {
+            const [col1, col2] = line.split("\t").map((value) => value?.trim());
+
+            // Ignore les lignes incomplètes.
+            if (!col1 || !col2) {
+                return;
+            }
+
+            if (!dict[col1]) {
+                dict[col1] = [];
+            }
+            dict[col1].push(col2);
         });
+
         return dict;
     };
 
@@ -59,7 +65,7 @@ function MultiplexSeedLOAD() {
                 const response = await uploadSeedFile(file);
                 console.log("Upload Successful!");
 
-                const { seedDict } = await readSeedFile(file);
+                const seedDict = await readSeedFile(file);
                 console.log("dict:", seedDict);
 
                 navigate("/multiplex/multipatient_choice", {
@@ -74,7 +80,7 @@ function MultiplexSeedLOAD() {
 
     return (
         <div className="multiplex-seed-load-container">
-            <form className="m-s-l-form" onSubmit={handleSubmit()}>
+            <form className="m-s-l-form" onSubmit={handleSubmit}>
                 <h2>Load your seed file</h2>
                 <p>(.tsv only)</p>
                 {/* Bouton Dépôt fichier */}
@@ -93,7 +99,7 @@ function MultiplexSeedLOAD() {
                 <input
                     type="file"
                     id="m-s-l-import"
-                    accept=".tsv"
+                    accept=".tsv,.txt"
                     onChange={fileSelect}
                 />
 

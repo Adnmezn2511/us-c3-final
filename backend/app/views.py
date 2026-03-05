@@ -133,8 +133,8 @@ def upload_seed(request):
     seed_file = request.FILES['file']
 
     # Vérifier si le fichier est bien un TSV
-    if not seed_file.name.endswith(".tsv"):
-        return JsonResponse({"error": "Only TSV files are allowed"}, status=400)
+    if not seed_file.name.endswith((".tsv", ".txt")):
+        return JsonResponse({"error": "Only TSV and TXT files are allowed"}, status=400)
 
     # Définir le chemin de destination (racine du projet)
     new_filename = "seeds.tsv"
