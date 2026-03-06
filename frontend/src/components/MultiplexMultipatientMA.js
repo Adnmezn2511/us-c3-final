@@ -1,0 +1,160 @@
+import React, { use, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+function MultiplexMultipatientMA() {
+    useEffect(() => {
+        document.title = "GM | Multipatient parameters selection";
+    }, []);
+
+    const location = useLocation();
+    const { tsvDict, seedDict } = location.state || {};
+    console.log("tsvDict:", tsvDict);
+    console.log("seedDict:", seedDict);
+
+    const [formData, setFormData] = useState({
+        user: "",
+        steps: 5,
+        top: 10,
+        restart: 0.7,
+    });
+    const [loading, setLoading] = useState(false);
+    const [showAlert, setShowAlert] = useState(false);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    }
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        console.log(
+            "steps : " +
+            formData.steps +
+            ", top : " +
+            formData.top +
+            ", restart : " +
+            formData.restart 
+        );
+
+        if (formData.user === "") {
+            setShowAlert(true);
+        } else {
+            try {
+                setLoading(true);
+    
+                const response = await MultipatientGraphJson(
+                    seedDict,
+                    formData.steps,
+                    formData.top,
+                    formData.restart,
+                    formData.user
+                );
+            } catch (error) {
+                console.error("Erreur lors de l'appel à MultipatientGraphJson", error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+    };
+
+    return (
+        <div>
+            {loading ? (
+                <div className="loading-container">
+                    <p>Executing the random walk...</p>
+                    <div className="spinner"></div>
+                </div>
+            ) : (
+                <div>
+                    <div className="algo-options-container">
+                        <form className="mmma-form" onSubmit={handleSubmit}>
+                            <h2 className="mmma-form-title">Multi-patient Random walk Algorithm</h2>
+
+                            <div className="mmma-form-group">
+                                <label htmlFor="user">User</label>
+                                <input
+                                type="text"
+                                name="user"
+                                id="user"
+                                value={formData.user}
+                                onChange={handleChange}
+                                placeholder="User"
+                                required
+                                />
+                            </div>
+                            <div className="mmma-form-group">
+                                <label htmlFor="steps">Steps</label>
+                                <input
+                                    value={formData.steps}
+                                    onChange={handleChange}
+                                    min="1"
+                                    step="1"
+                                    type="number"
+                                    name="steps"
+                                    id="steps"
+                                    placeholder={formData.steps}
+                                />
+                            </div>
+                            <div className="mmma-form-group">
+                                <label htmlFor="top">Top</label>
+                                <input
+                                    value={formData.top}
+                                    onChange={handleChange}
+                                    min="1"
+                                    step="1"
+                                    max="1000"
+                                    type="number"
+                                    name="top"
+                                    id="top"
+                                    placeholder={formData.top}
+                                />
+                            </div>
+                            <div className="mmma-form-group">
+                                <label htmlFor="restart">Restarts</label>
+                                <input
+                                value={formData.restart}
+                                onChange={handleChange}
+                                min="0.1"
+                                step="0.1"
+                                max="0.9"
+                                type="number"
+                                name="restart"
+                                id="restart"
+                                placeholder={formData.restart}
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                className="mmma-button"
+                                onClick={handleSubmit}
+                            >
+                                Start
+                            </button>
+
+                            {showAlert && (
+                                <Alert
+                                    message="Every parameter needs to be filled before applying this algorithm."
+                                    onClose={closeAlert}
+                                />
+                            )}
+
+                            <Link to="/multiplex/" className="mmma-change-couche">
+                                <i className="fas fa-chevron-left fa-xs"></i>
+                                <i className="fas fa-chevron-left fa-xs"></i>
+                                <i className="fas fa-chevron-left fa-xs"></i>
+                            </Link>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default MultiplexMultipatientMA;
