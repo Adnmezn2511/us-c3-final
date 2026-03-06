@@ -68,7 +68,7 @@ function MultiplexSeedLOAD() {
                 const seedDict = await readSeedFile(file);
                 console.log("dict:", seedDict);
 
-                navigate("/multiplex/multipatient_choice", {
+                navigate("/multiplex/multipatient", {
                     state: { tsvDict: tsvDict, seedDict: seedDict },
                 });
                 
