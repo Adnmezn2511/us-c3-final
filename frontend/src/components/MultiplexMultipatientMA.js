@@ -1,11 +1,14 @@
 import React, { use, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
+import { MultipatientGraphJson } from "../apiService";
+import Alert from "./Alert";
 
 function MultiplexMultipatientMA() {
     useEffect(() => {
         document.title = "GM | Multipatient parameters selection";
     }, []);
-
+    
+    const navigate = useNavigate();
     const location = useLocation();
     const { tsvDict, seedDict } = location.state || {};
     console.log("tsvDict:", tsvDict);
@@ -20,6 +23,8 @@ function MultiplexMultipatientMA() {
     const [loading, setLoading] = useState(false);
     const [showAlert, setShowAlert] = useState(false);
 
+    const closeAlert = () => setShowAlert(false);
+
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -29,15 +34,17 @@ function MultiplexMultipatientMA() {
         }));
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         console.log(
-            "steps : " +
+            "user : " +
+            formData.user +
+            ", steps : " +
             formData.steps +
             ", top : " +
             formData.top +
             ", restart : " +
-            formData.restart 
+            formData.restart
         );
 
         if (formData.user === "") {
@@ -53,8 +60,18 @@ function MultiplexMultipatientMA() {
                     formData.restart,
                     formData.user
                 );
+
+                console.log("Response from MultipatientGraphJson:", response);
+
+                navigate("/multiplex/multipatient/list", {
+                    state: {
+                        graphData: response,
+                    },
+                });
+
             } catch (error) {
                 console.error("Erreur lors de l'appel à MultipatientGraphJson", error);
+
             } finally {
                 setLoading(false);
             }
