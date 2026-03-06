@@ -8,6 +8,7 @@ import MultiplexMA from "./components/MultiplexMA";
 import MultiplexTYPE from "./components/MultiplexTYPE";
 import MultiplexSeedLOAD from "./components/MultiplexSeedLOAD";
 import MultiplexMultipatientMA from "./components/MultiplexMultipatientMA";
+import MultiplexMultipatientLIST from "./components/MultiplexMultipatientLIST";
 import MAApplied from "./components/MAApplied";
 import Logs from "./components/Logs";
 import Credits from "./components/Credits";
@@ -41,6 +42,7 @@ function App() {
         <Route path="/multiplex/type_choice" element={<MultiplexTYPE />} />
         <Route path="/multiplex/seed-load" element={<MultiplexSeedLOAD />} />
         <Route path="/multiplex/multipatient" element={<MultiplexMultipatientMA />} />
+        <Route path="/multiplex/multipatient/list" element={<MultiplexMultipatientLIST />} />
         <Route path="/multiplex/couche" element={<MultiplexCHOICE />} />
         <Route path="/multiplex/:nomcouche" element={<MultiplexMA />} />
         <Route path="/logs" element={<History />} />

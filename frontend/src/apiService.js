@@ -36,6 +36,42 @@ async function GraphJson(seeds, steps, top, restart, user, title) {
     }
 }
 
+/**
+ * Get results graphs of the multi-patient itRWR
+ * @url /graph/multipatient
+ * @param {{String: [String]}} seeds - The dictionary of seeds for each patient.
+ * @param {int} nb_iterations - The numbers of iteration.
+ * @param {int} top - The numbers of node show per layer.
+ * @param {float} restart - The restart probability.
+ * @returns The graph of the result of itRWR in html format.
+ */
+async function MultipatientGraphJson(seeds, steps, top, restart, user) {
+    try {
+        const response = await fetch(apiUrl + 'graph/multipatient/', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                dico_patient_seeds: seeds,
+                steps: steps,
+                top: top,
+                restart: restart,
+                user: user,
+            }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data;
+
+    } catch (error) {
+        console.error("Error fetching multipatient graph JSON:", error);
+    }
+}
+
+
 // Exemple simple de fonction pour tester l'API
 async function testapi() {
     try {
@@ -166,4 +202,4 @@ async function deleteGraph(id) {
         console.error('Error:', err);
     }
 }
-export { GraphJson, testapi, uploadFile, uploadSeedFile, downloadZip, getHistory, deleteGraph };
+export { GraphJson, MultipatientGraphJson, testapi, uploadFile, uploadSeedFile, downloadZip, getHistory, deleteGraph };
