@@ -2,7 +2,6 @@ from .MultiplexAll import MultiplexAll
 from . import logger_setup
 import pandas
 import numpy
-import sys
 
 
 class Seed:
@@ -44,19 +43,21 @@ class Seed:
             ###################################################################
 
             if len(seed_list) <= 0:  # no seeds
-                logger_setup.logger.error(
-                    "These seed nodes were not found in the network: {}".format(
-                        self._seed_list))
-                sys.exit(1)
+                logger_setup.logger.error("No seed nodes were provided.")
+                raise ValueError("No seed nodes were provided.")
 
             seeds_not_in_multiplex_set = set(seed_list) - set(self._multiplexall_obj.nodes)
             if len(seeds_not_in_multiplex_set) > 0:  # seeds not in multiplex
-                logger_setup.logger.error(
-                    "These seed nodes were not found in the network: {}".format(
+                logger_setup.logger.warning(
+                    "These seed nodes were not found in the network and will be ignored: {}".format(
                         seeds_not_in_multiplex_set))
-                sys.exit(1)
 
-            self._seed_list = seed_list
+            valid_seed_list = sorted(set(seed_list) - seeds_not_in_multiplex_set)
+            if len(valid_seed_list) <= 0:
+                logger_setup.logger.error("No valid seed nodes were found in the network.")
+                raise ValueError("No valid seed nodes were found in the network.")
+
+            self._seed_list = valid_seed_list
 
         return self._seed_list
 
