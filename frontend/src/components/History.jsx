@@ -1,17 +1,21 @@
-import React, { useEffect, useState } from "react";
-import { deleteGraph, downloadZip, getHistory } from "../apiService";
+// frontend/src/components/History.jsx
+
+import React, { useEffect, useRef, useState } from "react";
+import { deleteGraph, downloadZip, getGraphById, getHistory } from "../apiService";
 import "../css/History.css";
 
 function GraphHistoryTable() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedEntry, setSelectedEntry] = useState(null);
+  const [loadingGraph, setLoadingGraph] = useState(false);
+  const modalGraphRef = useRef(null);
 
   useEffect(() => {
     const fetchHistory = async () => {
       try {
         const data = await getHistory();
-        console.log(JSON.stringify(data));
         setHistory(data);
       } catch (err) {
         setError(err.message);
@@ -22,6 +26,27 @@ function GraphHistoryTable() {
     fetchHistory();
   }, []);
 
+  // Inject Plotly into the modal each time a new entry is selected
+  useEffect(() => {
+    if (!selectedEntry || !modalGraphRef.current) return;
+    const graphJson = selectedEntry.graph_json;
+    if (!graphJson) return;
+
+    if (window.Plotly) {
+      window.Plotly.react(
+        modalGraphRef.current,
+        graphJson.data || [],
+        {
+          ...(graphJson.layout || {}),
+          autosize: true,
+          title: undefined,
+        },
+        { responsive: true }
+      );
+    }
+  }, [selectedEntry]);
+
+  // Format ISO date string to dd/mm/yyyy hh:mm
   const formatDate = (dateString) => {
     try {
       return new Date(dateString).toLocaleString("en-GB", {
@@ -46,45 +71,35 @@ function GraphHistoryTable() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this entry?")) {
-      return;
-    }
+    if (!window.confirm("Are you sure you want to delete this entry?")) return;
     try {
       await deleteGraph(id);
-      // Mise à jour de l'état après suppression
       setHistory((prev) => prev.filter((entry) => entry.id !== id));
+      if (selectedEntry && selectedEntry.id === id) setSelectedEntry(null);
     } catch (err) {
       setError(err.message);
     }
   };
 
-  const handleViewInNewTab = (graphJson) => {
-    // Ouvrir une nouvelle fenêtre pour afficher le graphique
-    const newWindow = window.open("", "_blank");
-
-    if (newWindow) {
-      newWindow.document.write(
-        '<html><head><title>Graph</title><script src="https://cdn.plot.ly/plotly-latest.min.js"></script></head><body>'
-      );
-
-      // Insérer un conteneur pour le graphique
-      newWindow.document.write(
-        '<div id="plotly-container" style="width: 100%; height: 100%;"></div>'
-      );
-
-      // Ajouter un script pour afficher le graphique
-      newWindow.document.write(`
-        <script>
-          const plotData = ${JSON.stringify(graphJson)};
-          Plotly.newPlot('plotly-container', plotData.data, plotData.layout);
-        </script>
-      `);
-
-      newWindow.document.write("</body></html>");
-      newWindow.document.close();
-    } else {
-      alert("Please allow popups for this website");
+  // Fetch full graph data by id then open the modal
+  const handleView = async (id) => {
+    setLoadingGraph(true);
+    try {
+      const data = await getGraphById(id);
+      setSelectedEntry(data);
+    } catch (err) {
+      setError(`Unable to load graph: ${err.message}`);
+    } finally {
+      setLoadingGraph(false);
     }
+  };
+
+  // Close modal and free Plotly memory
+  const handleCloseModal = () => {
+    if (modalGraphRef.current && window.Plotly) {
+      window.Plotly.purge(modalGraphRef.current);
+    }
+    setSelectedEntry(null);
   };
 
   return (
@@ -119,18 +134,21 @@ function GraphHistoryTable() {
                       <div
                         className="download-btn"
                         onClick={() => handleDownload(entry.id)}
+                        title="Download archive"
                       >
                         <i className="fas fa-download"></i>
                       </div>
                       <div
                         className="view-btn"
-                        onClick={() => handleViewInNewTab(entry.graph_json)}
+                        onClick={() => handleView(entry.id)}
+                        title="View graph"
                       >
                         <i className="fas fa-eye"></i>
                       </div>
                       <div
                         className="delete-btn"
                         onClick={() => handleDelete(entry.id)}
+                        title="Delete entry"
                       >
                         <i className="fas fa-times"></i>
                       </div>
@@ -144,6 +162,57 @@ function GraphHistoryTable() {
       ) : (
         <div className="no-hist">No history available</div>
       )}
+
+      {loadingGraph && (
+        <div className="graph-modal-overlay">
+          <div className="graph-modal-loading">Loading graph...</div>
+        </div>
+      )}
+
+      {selectedEntry && !loadingGraph && (
+        <div
+          className="graph-modal-overlay"
+          onClick={handleCloseModal}
+          data-testid="graph-modal"
+        >
+          <div
+            className="graph-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="graph-modal-header">
+              <h3 className="graph-modal-title">
+                {selectedEntry.title || "Untitled graph"}
+              </h3>
+              <button
+                className="graph-modal-close"
+                onClick={handleCloseModal}
+                aria-label="Fermer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {selectedEntry.parameters && (
+              <div className="graph-modal-params">
+                {Object.entries(selectedEntry.parameters).map(([key, val]) => (
+                  <span key={key} className="graph-modal-param-badge">
+                    <strong>{key}:</strong>{" "}
+                    {Array.isArray(val) ? val.join(", ") : String(val)}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Plotly target — populated via useEffect */}
+            <div
+              ref={modalGraphRef}
+              className="graph-modal-plot"
+              data-testid="plotly-container"
+            />
+          </div>
+        </div>
+      )}
+
       <div className="no-hist-b-c">
         <p></p>
       </div>
