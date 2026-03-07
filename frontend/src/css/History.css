@@ -1,3 +1,5 @@
+/* frontend/src/css/History.css */
+
 .logs-container {
     position: absolute;
     top: 15%;
@@ -9,7 +11,6 @@
     color: rgb(39, 7, 196);
     text-align: center;
     box-shadow: 0 4px 20px rgba(39, 7, 196, 0.1);
-    /* Ajout d'un fond pour meilleur contraste */
 }
 
 .logs-container h2 {
@@ -21,7 +22,6 @@
     margin: 0 auto;
     width: 90%;
     border-collapse: collapse;
-    /* Changé pour de meilleures bordures */
     box-shadow: 0 4px 20px rgba(39, 7, 196, 0.1);
     border-radius: 12px;
     overflow: hidden;
@@ -31,9 +31,8 @@
 
 .log:hover {
     box-shadow: 0 4px 20px rgba(39, 7, 196, 0.2);
-    transform: scale(1.05);
     transform: translateY(-2px);
-  }
+}
 
 .log td,
 .log th {
@@ -43,7 +42,6 @@
 
 .log tr:last-child td {
     border-bottom: none;
-    /* Conservé mais à tester visuellement */
 }
 
 .download-btn {
@@ -56,7 +54,6 @@
     transition: all 0.3s ease;
     font-size: 14px;
     font-weight: 500;
-    /* Meilleure lisibilité */
 }
 
 .download-btn:hover {
@@ -77,10 +74,8 @@
 .log td:nth-child(4) {
     min-width: 150px;
     white-space: nowrap;
-    /* Empêche le retour à la ligne de la date */
 }
 
-/* Ajout pour les écrans mobiles */
 @media (max-width: 768px) {
     .logs-container {
         width: 95%;
@@ -133,7 +128,6 @@
     transform: translateY(-2px);
 }
 
-
 .fullscreen-graph {
     position: fixed;
     top: 0;
@@ -165,6 +159,88 @@
 .no-hist {
     margin-bottom: 4%;
     margin-top: 4%;
-    margin-right: 0%;
     margin-right: 0.1%;
+}
+
+.graph-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.graph-modal-content {
+    background: #fff;
+    border-radius: 10px;
+    width: 90vw;
+    max-width: 1200px;
+    height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(39, 7, 196, 0.18);
+    overflow: hidden;
+}
+
+.graph-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.graph-modal-title {
+    color: rgb(39, 7, 196);
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+.graph-modal-close {
+    background: transparent;
+    border: 2px solid rgb(253, 0, 0);
+    color: rgb(253, 0, 0);
+    border-radius: 5px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.graph-modal-close:hover {
+    background: rgb(253, 0, 0);
+    color: #fff;
+}
+
+.graph-modal-params {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.graph-modal-param-badge {
+    background: rgba(39, 7, 196, 0.07);
+    border: 1px solid rgba(39, 7, 196, 0.2);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+    color: rgb(39, 7, 196);
+}
+
+.graph-modal-plot {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+
+.graph-modal-loading {
+    background: #fff;
+    border-radius: 8px;
+    padding: 30px 50px;
+    color: rgb(39, 7, 196);
+    font-size: 1.1rem;
+    box-shadow: 0 4px 20px rgba(39, 7, 196, 0.15);
 }
