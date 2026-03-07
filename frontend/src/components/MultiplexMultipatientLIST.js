@@ -82,12 +82,6 @@ function MultiplexMultipatientLIST() {
             );
           })}
         </ul>
-
-        <Link to="/multiplex/multipatient" className="mmma-change-couche">
-          <i className="fas fa-chevron-left fa-xs"></i>
-          <i className="fas fa-chevron-left fa-xs"></i>
-          <i className="fas fa-chevron-left fa-xs"></i>
-        </Link>
       </div>
     </div>
   );

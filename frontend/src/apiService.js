@@ -38,7 +38,7 @@ async function GraphJson(seeds, steps, top, restart, user, title) {
 
 /**
  * Get results graphs of the multi-patient itRWR
- * @url /graph/multipatient
+ * @url /graph/multipatient/
  * @param {{String: [String]}} seeds - The dictionary of seeds for each patient.
  * @param {int} nb_iterations - The numbers of iteration.
  * @param {int} top - The numbers of node show per layer.
@@ -47,6 +47,7 @@ async function GraphJson(seeds, steps, top, restart, user, title) {
  */
 async function MultipatientGraphJson(seeds, steps, top, restart, user) {
     try {
+        console.log("Calling MultipatientGraphJson with:" + JSON.stringify(seeds) + ", " + steps + ", " + top + ", " + restart + ", " + user);
         const response = await fetch(apiUrl + 'graph/multipatient/', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -68,6 +69,7 @@ async function MultipatientGraphJson(seeds, steps, top, restart, user) {
 
     } catch (error) {
         console.error("Error fetching multipatient graph JSON:", error);
+        throw error;
     }
 }
 
