@@ -215,7 +215,7 @@ def getMultipatientGraph(request):
 
     print("Done !")
 
-    return Response([fig.to_dict() for fig in figs])
+    return Response([fig.to_dict() for fig in figs.values()])
 
 def download_zip(request, id):
 
