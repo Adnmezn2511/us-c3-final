@@ -37,8 +37,9 @@ function MultiplexSeedLOAD() {
         const dict = {};
         const content = await file.text();
         const lines = content.split(/\r?\n/).filter(Boolean);
+        const linesWithoutHeader = lines.slice(1); // Remove header line
 
-        lines.forEach((line) => {
+        linesWithoutHeader.forEach((line) => {
             const [col1, col2] = line.split("\t").map((value) => value?.trim());
 
             // Ignore les lignes incomplètes.
