@@ -195,7 +195,6 @@ def getMultipatientGraph(request):
     top : nombre de noeuds par couche int
     restart : restart probabilite de depart float
     user : user str
-    title : title str
     """ 
     data = request.data
     dico_patient_seeds = data.get("dico_patient_seeds", {})
