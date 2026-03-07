@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { uploadSeedFile } from "../apiService";
+import "../css/MultiplexSeedLOAD.css";
 import Alert from "./Alert";
 
 function MultiplexSeedLOAD() {
