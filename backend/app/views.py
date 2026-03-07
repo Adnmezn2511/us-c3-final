@@ -10,7 +10,7 @@ import os
 from django.shortcuts import render
 import os
 from django.conf import settings
-from .itRWR_controller import run_itRWR
+from .itRWR_controller import run_itRWR, run_itRWR_multipatient
 from .utils.multixrank_config import generate_config
 from .utils.network_utils import *
 
