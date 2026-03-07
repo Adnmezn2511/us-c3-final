@@ -12,7 +12,7 @@ jest.mock('../apiService', () => ({
     getGraphById: jest.fn(),
 }));
 
-import History from '../pages/History';
+import History from '../components/History';
 import { getHistory, deleteGraph, downloadZip, getGraphById } from '../apiService';
 
 const MOCK_HISTORY = [
@@ -47,11 +47,11 @@ describe('History Component — rendu initial', () => {
         });
     });
 
-    test('affiche "No history found" si liste vide', async () => {
+    test('affiche "No history available" si liste vide', async () => {
         getHistory.mockResolvedValue([]);
         renderComponent();
         await waitFor(() => {
-            expect(screen.getByText(/no history found/i)).toBeInTheDocument();
+            expect(screen.getByText(/no history available/i)).toBeInTheDocument();
         });
     });
 });
