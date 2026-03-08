@@ -233,6 +233,71 @@ class TestItRWRController(unittest.TestCase):
             },
         )
 
+    @patch("app.itRWR_controller.run_itRWR")
+    def test_run_itRWR_multipatient_skips_empty_seed_patients(self, mock_run_itRWR):
+        """
+        Mixed test for run_itRWR_multipatient.
+        - Ensures patients with empty seed lists are skipped.
+        - Ensures processing continues for patients with non-empty seed lists.
+        """
+        mock_run_itRWR.return_value = object()
+        result = run_itRWR_multipatient(
+            log_zip_dir="/tmp/log_zip",
+            input_zip_path="/tmp/input.zip",
+            result_dir="/tmp/result",
+            dico_patient_seeds={"BR664F": [], "BR101A": ["GENE3"]},
+            nb_iterations=5,
+            nb_nodes_per_layer=10,
+            restart=0.7,
+            user="test_user",
+        )
+
+        self.assertEqual(mock_run_itRWR.call_count, 1)
+        self.assertIn("BR101A", result)
+        self.assertNotIn("BR664F", result)
+
+    @patch("app.itRWR_controller.run_itRWR")
+    def test_run_itRWR_multipatient_raises_when_all_patients_have_empty_seeds(self, mock_run_itRWR):
+        """
+        Negative test for run_itRWR_multipatient.
+        - Ensures a ValueError is raised if no patient has any seeds.
+        """
+        with self.assertRaises(ValueError) as exc:
+            run_itRWR_multipatient(
+                log_zip_dir="/tmp/log_zip",
+                input_zip_path="/tmp/input.zip",
+                result_dir="/tmp/result",
+                dico_patient_seeds={"BR664F": [], "BR101A": []},
+                nb_iterations=5,
+                nb_nodes_per_layer=10,
+                restart=0.7,
+                user="test_user",
+            )
+
+        self.assertEqual(str(exc.exception), "No patients with seeds provided.")
+        mock_run_itRWR.assert_not_called()
+
+    @patch("app.itRWR_controller.run_itRWR")
+    def test_run_itRWR_multipatient_raises_when_no_patient_provided(self, mock_run_itRWR):
+        """
+        Negative test for run_itRWR_multipatient.
+        - Ensures a ValueError is raised when no patient dictionary is provided.
+        """
+        with self.assertRaises(ValueError) as exc:
+            run_itRWR_multipatient(
+                log_zip_dir="/tmp/log_zip",
+                input_zip_path="/tmp/input.zip",
+                result_dir="/tmp/result",
+                dico_patient_seeds={},
+                nb_iterations=5,
+                nb_nodes_per_layer=10,
+                restart=0.7,
+                user="test_user",
+            )
+
+        self.assertEqual(str(exc.exception), "No patient seeds provided.")
+        mock_run_itRWR.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
