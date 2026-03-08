@@ -1,8 +1,18 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import json
 from rest_framework.test import APIRequestFactory
-from app.views import multiplex_list, layers_list, unique_nodes, upload_zip, getGraph
+from app.views import (
+    getMultipatientGraph,
+    getGraph,
+    input_zip_path,
+    layers_list,
+    log_zip_dir,
+    multiplex_list,
+    result_dir,
+    unique_nodes,
+    upload_zip,
+)
 
 # Create a factory for generating mock API requests
 factory = APIRequestFactory()
@@ -63,6 +73,57 @@ class TestViews(unittest.TestCase):
         response = upload_zip(request)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(json.loads(response.content), {"error": "A file is required"})
+
+    @patch("app.views.run_itRWR_multipatient")
+    def test_get_multipatient_graph_success(self, mock_run_itRWR_multipatient):
+        """
+        Test the 'getMultipatientGraph' API view.
+        - Mocks the multipatient controller execution.
+        - Verifies that the API returns serialized figures with status 200.
+        - Verifies that controller is called with expected converted parameters.
+        """
+        fig_1 = Mock()
+        fig_1.to_dict.return_value = {"figure": "patient_1"}
+        fig_2 = Mock()
+        fig_2.to_dict.return_value = {"figure": "patient_2"}
+        mock_run_itRWR_multipatient.return_value = {
+            "BR664F": fig_1,
+            "BR101A": fig_2,
+        }
+
+        payload = {
+            "dico_patient_seeds": {
+                "BR664F": ["GENE1", "GENE2"],
+                "BR101A": ["GENE3"],
+            },
+            "steps": "5",
+            "top": "10",
+            "restart": "0.7",
+            "user": "test_user",
+        }
+
+        request = factory.post("/api/graph/multipatient/", payload, format="json")
+        response = getMultipatientGraph(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data,
+            [
+                {"figure": "patient_1"},
+                {"figure": "patient_2"},
+            ],
+        )
+
+        mock_run_itRWR_multipatient.assert_called_once_with(
+            log_zip_dir,
+            input_zip_path,
+            result_dir,
+            payload["dico_patient_seeds"],
+            5,
+            10,
+            0.7,
+            "test_user",
+        )
 
 if __name__ == '__main__':
     unittest.main()
