@@ -33,6 +33,11 @@ function MultiplexSeedLOAD() {
         document.getElementById("m-s-l-import").value = "";
     };
 
+    /**
+     * Parse the file content into a seed dictionnary with {patient: [seed1, ...]} structure
+     * @param {File} file The file to read
+     * @returns The file parsed into a dictionnary
+     */
     const readSeedFile = async (file) => {
         const dict = {};
         const content = await file.text();

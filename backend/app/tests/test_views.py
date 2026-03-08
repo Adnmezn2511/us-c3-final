@@ -12,6 +12,7 @@ from app.views import (
     result_dir,
     unique_nodes,
     upload_zip,
+    upload_seed,
 )
 
 # Create a factory for generating mock API requests
@@ -124,6 +125,19 @@ class TestViews(unittest.TestCase):
             0.7,
             "test_user",
         )
+
+    def test_upload_seed_file_without_file(self):
+        """
+        Test the 'upload-seed' view when no file is provided in the request.
+        - Simulates a POST request without a file.
+        - Verifies that the view returns a 400 status code.
+        - Verifies that the response contains the expected error message.
+        """
+        request = factory.post('/fake-url/', {}, format='multipart')
+        request.FILES.clear()
+        response = upload_seed(request)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(json.loads(response.content), {"error": "A file is required"})
 
 if __name__ == '__main__':
     unittest.main()

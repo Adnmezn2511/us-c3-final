@@ -16,8 +16,6 @@ function MultiplexTYPE() {
     };
 
     const goToMultiPatientMultiplex = () => {
-        // TODO: Call the corresponding backend api if no parametres are needed to be changed or pass the state
-        // TODO: Add the corresponding path to App.js with the corresponding component
         navigate("/multiplex/seed-load", { state: { tsvDict } });
     }
 
