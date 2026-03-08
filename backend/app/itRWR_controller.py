@@ -121,6 +121,9 @@ def run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient
     Runs the itRWR algorithm on a multiplex for multiple patients.
     
     Params:
+      log_zip_dir: Directory to save the zip file containing logs and results.
+      input_zip_path: Path to the input multiplex zip file.
+      result_dir: Directory to save intermediate results.
       dico_patient_seeds: Dictionnary patient -> list of seeds {str: [str]}.
       nb_iterations: Number of iterations.
       nb_nodes_per_layer: Nodes per layer for the final graph.
