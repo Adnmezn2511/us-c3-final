@@ -211,7 +211,10 @@ def getMultipatientGraph(request):
         return Response({"error": "Invalid parameters"}, status=400)
     
     # Run the itRWR algorithm and set the result to an interactive graph figure for plotly
-    figs = run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient_seeds, nb_iterations, nb_nodes_per_layer, restart, user)
+    try:
+        figs = run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient_seeds, nb_iterations, nb_nodes_per_layer, restart, user)
+    except ValueError as exc:
+        return Response({"error": str(exc)}, status=400)
 
     print("Done !")
 
