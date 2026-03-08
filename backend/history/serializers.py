@@ -7,4 +7,4 @@ class GraphHistorySerializer(serializers.ModelSerializer):
     
     class Meta:
         model = GraphHistory
-        fields = ['id', 'user', 'graph_json','title', 'created_at']
+        fields = ['id', 'user', 'graph_json','title', 'created_at', 'parameters']

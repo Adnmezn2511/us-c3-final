@@ -5,6 +5,7 @@ import Home from "./components/Home";
 import MultiplexLOAD from "./components/MultiplexLOAD";
 import MultiplexCHOICE from "./components/MultiplexCHOICE";
 import MultiplexMA from "./components/MultiplexMA";
+import MultiplexTYPE from "./components/MultiplexTYPE";
 import MAApplied from "./components/MAApplied";
 import Logs from "./components/Logs";
 import Credits from "./components/Credits";
@@ -35,6 +36,7 @@ function App() {
           }
         />
         <Route path="/multiplex/" element={<MultiplexLOAD />} />
+        <Route path="/multiplex/type_choice" element={<MultiplexTYPE />} />
         <Route path="/multiplex/couche" element={<MultiplexCHOICE />} />
         <Route path="/multiplex/:nomcouche" element={<MultiplexMA />} />
         <Route path="/logs" element={<History />} />
