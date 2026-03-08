@@ -140,4 +140,23 @@ async function deleteGraph(id) {
         console.error('Error:', err);
     }
 }
-export { GraphJson, testapi, uploadFile, downloadZip, getHistory, deleteGraph };
+
+/**
+ * Récupère les données complètes d'un graphe par son ID
+ * @param {number} id - L'identifiant du graphe en base de données
+ * @url GET /api/graph-histories/<id>/
+ * @returns {Object} Les données JSON du graphe (graph_json, parameters, title, etc.)
+ */
+async function getGraphById(id) {
+    try {
+        const response = await fetch(apiUrl + `graph-histories/${id}/`);
+        if (!response.ok) throw new Error(`Graphe introuvable (id=${id})`);
+        const data = await response.json();
+        return data;
+    } catch (err) {
+        console.error('Erreur getGraphById:', err);
+        throw err;
+    }
+}
+
+export { GraphJson, testapi, uploadFile, downloadZip, getHistory, deleteGraph, getGraphById };
