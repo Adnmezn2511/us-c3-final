@@ -156,7 +156,7 @@ describe('MultiplexLOAD — interactions', () => {
 
         await waitFor(() => {
             expect(mockNavigate).toHaveBeenCalledWith(
-                '/multiplex/couche',
+                '/multiplex/type_choice',
                 expect.objectContaining({
                     state: expect.objectContaining({ tsvDict: expect.any(Object) }),
                 })
