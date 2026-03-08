@@ -126,6 +126,31 @@ class TestViews(unittest.TestCase):
             "test_user",
         )
 
+    @patch("app.views.run_itRWR_multipatient")
+    def test_get_multipatient_graph_empty_seeds_returns_400(self, mock_run_itRWR_multipatient):
+        """
+        Negative test for 'getMultipatientGraph' when a patient has an empty seed list.
+        - Mocks controller validation error.
+        - Verifies the API returns HTTP 400 with the error payload.
+        """
+        mock_run_itRWR_multipatient.side_effect = ValueError("No patients with seeds provided.")
+
+        payload = {
+            "dico_patient_seeds": {
+                "BR664F": [],
+            },
+            "steps": "5",
+            "top": "10",
+            "restart": "0.7",
+            "user": "test_user",
+        }
+
+        request = factory.post("/api/graph/multipatient/", payload, format="json")
+        response = getMultipatientGraph(request)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data, {"error": "No patients with seeds provided."})
+
     def test_upload_seed_file_without_file(self):
         """
         Test the 'upload-seed' view when no file is provided in the request.
