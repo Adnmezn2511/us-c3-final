@@ -14,6 +14,18 @@ from app.views import (
     upload_zip,
     upload_seed,
 )
+from app.views import (
+    getMultipatientGraph,
+    getGraph,
+    input_zip_path,
+    layers_list,
+    log_zip_dir,
+    multiplex_list,
+    result_dir,
+    unique_nodes,
+    upload_zip,
+    upload_seed,
+)
 
 # Create a factory for generating mock API requests
 factory = APIRequestFactory()
@@ -126,19 +138,6 @@ class TestViews(unittest.TestCase):
             "test_user",
         )
 
-    def test_upload_seed_file_without_file(self):
-        """
-        Test the 'upload-seed' view when no file is provided in the request.
-        - Simulates a POST request without a file.
-        - Verifies that the view returns a 400 status code.
-        - Verifies that the response contains the expected error message.
-        """
-        request = factory.post('/fake-url/', {}, format='multipart')
-        request.FILES.clear()
-        response = upload_seed(request)
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(json.loads(response.content), {"error": "A file is required"})
-
     @patch("app.views.run_itRWR_multipatient")
     def test_get_multipatient_graph_empty_seeds_returns_400(self, mock_run_itRWR_multipatient):
         """
@@ -163,6 +162,19 @@ class TestViews(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.data, {"error": "No patients with seeds provided."})
+
+    def test_upload_seed_file_without_file(self):
+        """
+        Test the 'upload-seed' view when no file is provided in the request.
+        - Simulates a POST request without a file.
+        - Verifies that the view returns a 400 status code.
+        - Verifies that the response contains the expected error message.
+        """
+        request = factory.post('/fake-url/', {}, format='multipart')
+        request.FILES.clear()
+        response = upload_seed(request)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(json.loads(response.content), {"error": "A file is required"})
 
 if __name__ == '__main__':
     unittest.main()
