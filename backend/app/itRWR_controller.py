@@ -154,6 +154,7 @@ def run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient
         user,
         f"patient_{patient}",
       )
+      fig.update_layout(title=f"Patient {patient}")
       figs[patient] = fig
 
     if len(figs) == 0:
