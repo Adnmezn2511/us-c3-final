@@ -3,17 +3,16 @@ import React from 'react';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
-import History from '../components/History';
 
-// ── Mock apiService ──────────────────────────────────────────────────────────
-// History.jsx utilise getHistory, deleteGraph, downloadZip depuis apiService
-// Il ne faut PAS mocker fetch directement — il faut mocker apiService.
-
+// IMPORTANT : jest.mock AVANT les imports des fonctions mockées
 jest.mock('../apiService', () => ({
     getHistory: jest.fn(),
     deleteGraph: jest.fn(),
     downloadZip: jest.fn(),
+    getGraphById: jest.fn(),
 }));
+
+import History from '../components/History';
 import { getHistory, deleteGraph, downloadZip, getGraphById } from '../apiService';
 
 // ── Données de test ──────────────────────────────────────────────────────────
@@ -41,6 +40,10 @@ beforeEach(() => {
     window.open = jest.fn();
     window.URL.createObjectURL = jest.fn(() => 'blob:fake-url');
     window.URL.revokeObjectURL = jest.fn();
+    window.Plotly = {
+        react: jest.fn(),
+        purge: jest.fn(),
+    };
 });
 
 // ── Helper ───────────────────────────────────────────────────────────────────
@@ -51,8 +54,7 @@ const renderComponent = () =>
 describe('History Component — rendu initial', () => {
 
     test('affiche un indicateur de chargement au démarrage', () => {
-        // getHistory ne résout pas immédiatement → loading reste true
-        getHistory.mockReturnValue(new Promise(() => { }));
+        getHistory.mockReturnValue(new Promise(() => {}));
         renderComponent();
         expect(screen.getByText(/loading/i)).toBeInTheDocument();
     });
@@ -99,39 +101,38 @@ describe('History Component — actions', () => {
     test('clic sur delete appelle deleteGraph avec l\'id correct', async () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         deleteGraph.mockResolvedValue({});
-
         renderComponent();
         await waitFor(() => screen.getByText('Graph Alpha'));
-
         const deleteBtns = document.querySelectorAll('.delete-btn');
         fireEvent.click(deleteBtns[0]);
-
         await waitFor(() => {
             expect(deleteGraph).toHaveBeenCalledWith(1);
         });
     });
 
-    test('clic sur view ouvre une nouvelle fenêtre', async () => {
+    test('clic sur view appelle getGraphById et ouvre la modal', async () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
+        getGraphById.mockResolvedValue({
+            id: 1, user: 'alice', title: 'Graph Alpha',
+            created_at: '2025-03-01T10:00:00Z',
+            graph_json: { data: [], layout: {} },
+            parameters: {},
+        });
         renderComponent();
         await waitFor(() => screen.getByText('Graph Alpha'));
-
-        const viewBtns = document.querySelectorAll('.view-btn');
-        fireEvent.click(viewBtns[0]);
-
-        expect(window.open).toHaveBeenCalled();
+        fireEvent.click(document.querySelectorAll('.view-btn')[0]);
+        await waitFor(() => {
+            expect(getGraphById).toHaveBeenCalledWith(1);
+        });
     });
 
     test('clic sur download appelle downloadZip avec l\'id correct', async () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         downloadZip.mockResolvedValue(undefined);
-
         renderComponent();
         await waitFor(() => screen.getByText('Graph Alpha'));
-
         const downloadBtns = document.querySelectorAll('.download-btn');
         fireEvent.click(downloadBtns[0]);
-
         await waitFor(() => {
             expect(downloadZip).toHaveBeenCalledWith(1);
         });
@@ -140,20 +141,19 @@ describe('History Component — actions', () => {
     test('supprimer une entrée la retire de la liste', async () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         deleteGraph.mockResolvedValue({});
-
         renderComponent();
         await waitFor(() => screen.getByText('Graph Alpha'));
-
         const deleteBtns = document.querySelectorAll('.delete-btn');
         await act(async () => {
             fireEvent.click(deleteBtns[0]);
         });
-
         await waitFor(() => {
             expect(screen.queryByText('Graph Alpha')).not.toBeInTheDocument();
         });
     });
 });
+
+// ── Tests : modal affichage graphe (B2) ──────────────────────────────────────
 describe('History Component — modal affichage graphe (B2)', () => {
 
     const MOCK_GRAPH_DETAIL = {
@@ -165,21 +165,12 @@ describe('History Component — modal affichage graphe (B2)', () => {
         parameters: { Seeds: ['GeneA', 'GeneB'], Iterations: 3 },
     };
 
-    beforeEach(() => {
-        window.Plotly = {
-            react: jest.fn(),
-            purge: jest.fn(),
-        };
-    });
-
     test('clic sur view appelle getGraphById avec le bon id', async () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         getGraphById.mockResolvedValue(MOCK_GRAPH_DETAIL);
         renderComponent();
-
         await waitFor(() => screen.getByText('Graph Alpha'));
         fireEvent.click(document.querySelectorAll('.view-btn')[0]);
-
         await waitFor(() => {
             expect(getGraphById).toHaveBeenCalledWith(1);
         });
@@ -189,10 +180,8 @@ describe('History Component — modal affichage graphe (B2)', () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         getGraphById.mockResolvedValue(MOCK_GRAPH_DETAIL);
         renderComponent();
-
         await waitFor(() => screen.getByText('Graph Alpha'));
         fireEvent.click(document.querySelectorAll('.view-btn')[0]);
-
         await waitFor(() => {
             expect(screen.getByTestId('graph-modal')).toBeInTheDocument();
         });
@@ -202,10 +191,8 @@ describe('History Component — modal affichage graphe (B2)', () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         getGraphById.mockResolvedValue(MOCK_GRAPH_DETAIL);
         renderComponent();
-
         await waitFor(() => screen.getByText('Graph Alpha'));
         fireEvent.click(document.querySelectorAll('.view-btn')[0]);
-
         await waitFor(() => {
             expect(screen.getByTestId('graph-modal')).toBeInTheDocument();
             expect(screen.getAllByText('Graph Alpha').length).toBeGreaterThan(0);
@@ -216,13 +203,10 @@ describe('History Component — modal affichage graphe (B2)', () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         getGraphById.mockResolvedValue(MOCK_GRAPH_DETAIL);
         renderComponent();
-
         await waitFor(() => screen.getByText('Graph Alpha'));
         fireEvent.click(document.querySelectorAll('.view-btn')[0]);
         await waitFor(() => screen.getByTestId('graph-modal'));
-
         fireEvent.click(screen.getByLabelText('Fermer'));
-
         await waitFor(() => {
             expect(screen.queryByTestId('graph-modal')).not.toBeInTheDocument();
         });
@@ -232,10 +216,8 @@ describe('History Component — modal affichage graphe (B2)', () => {
         getHistory.mockResolvedValue(MOCK_HISTORY);
         getGraphById.mockResolvedValue(MOCK_GRAPH_DETAIL);
         renderComponent();
-
         await waitFor(() => screen.getByText('Graph Alpha'));
         fireEvent.click(document.querySelectorAll('.view-btn')[0]);
-
         await waitFor(() => {
             expect(screen.getByText(/GeneA/)).toBeInTheDocument();
             expect(screen.getByText(/GeneB/)).toBeInTheDocument();
