@@ -69,7 +69,6 @@ async function MultipatientGraphJson(seeds, steps, top, restart, user) {
 
     } catch (error) {
         console.error("Error fetching multipatient graph JSON:", error);
-        throw error;
     }
 }
 

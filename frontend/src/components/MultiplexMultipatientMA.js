@@ -2,6 +2,7 @@ import React, { use, useEffect, useState } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { MultipatientGraphJson } from "../apiService";
 import Alert from "./Alert";
+import "../css/MultiplexMultipatientMA.css";
 
 function MultiplexMultipatientMA() {
     useEffect(() => {
@@ -161,7 +162,7 @@ function MultiplexMultipatientMA() {
                                 />
                             )}
 
-                            <Link to="/multiplex/" className="mmma-change-couche">
+                            <Link to="/multiplex/" className="mmma-back-button">
                                 <i className="fas fa-chevron-left fa-xs"></i>
                                 <i className="fas fa-chevron-left fa-xs"></i>
                                 <i className="fas fa-chevron-left fa-xs"></i>

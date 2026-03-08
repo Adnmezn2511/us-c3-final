@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import "../css/MultiplexMultipatientLIST.css";
 
 function MultiplexMultipatientLIST() {
     useEffect(() => {
@@ -11,6 +12,8 @@ function MultiplexMultipatientLIST() {
 
   const { graphData } = location.state || {};
   const graphList = Array.isArray(graphData) ? graphData : [];
+  console.log("Received graph data:", graphData);
+  console.log("Graph list:", graphList);
 
   const openGraphInNewTab = (graph, index) => {
     const newWindow = window.open("", "_blank");
@@ -40,7 +43,7 @@ function MultiplexMultipatientLIST() {
 
   if (!graphList.length) {
     return (
-      <div className="multipatient-list-container">
+      <div>
         <div className="mml-container">
           <h2 className="mml-title">No graph available</h2>
           <p>Launch the multipatient random walk first.</p>
@@ -57,11 +60,11 @@ function MultiplexMultipatientLIST() {
   }
 
   return (
-    <div className="algo-options-container">
+    <div>
       <div className="mml-container">
         <h2 className="mml-title">Generated graphs</h2>
 
-        <ul style={{ listStyle: "none", padding: 0, margin: "1rem 0" }}>
+        <ul className="mml-list">
           {graphList.map((graph, index) => {
             const graphTitle = graph?.layout?.title?.text || `Graph ${index + 1}`;
 
