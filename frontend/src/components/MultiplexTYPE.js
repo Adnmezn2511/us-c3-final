@@ -16,9 +16,7 @@ function MultiplexTYPE() {
     };
 
     const goToMultiPatientMultiplex = () => {
-        // TODO: Call the corresponding backend api if no parametres are needed to be changed or pass the state
-        // TODO: Add the corresponding path to App.js with the corresponding component
-        navigate("/multiplex/multi-patient");
+        navigate("/multiplex/seed-load", { state: { tsvDict } });
     }
 
     return (
@@ -26,7 +24,7 @@ function MultiplexTYPE() {
             <h2 className="m-t-title">Choose the type of multiplex you want to create</h2>
             <div className="m-t-links-container">
                 <button type="button" onClick={goToNormalMultiplex} className="m-t-link">
-                Normal Multiplex
+                One patient Multiplex
                 </button>
                 <button type="button" onClick={goToMultiPatientMultiplex} className="m-t-link">
                 Multi-Patient Multiplex

@@ -10,7 +10,7 @@ import os
 from django.shortcuts import render
 import os
 from django.conf import settings
-from .itRWR_controller import run_itRWR
+from .itRWR_controller import run_itRWR, run_itRWR_multipatient
 from .utils.multixrank_config import generate_config
 from .utils.network_utils import *
 
@@ -120,6 +120,34 @@ def upload_zip(request):
     return JsonResponse({"message": "File uploaded successfully"}, status=200)
 
 @api_view(["POST"])
+def upload_seed(request):
+    """
+    Upload un fichier en .TSV de seeds, vers le chemin seeds_path
+    args: un fichier .TSV contenant les seeds
+    return: un status selon la reussite
+    """
+    # Vérifier si un fichier est présent dans la requête
+    if 'file' not in request.FILES:
+        return JsonResponse({"error": "A file is required"}, status=400)
+    
+    seed_file = request.FILES['file']
+
+    # Vérifier si le fichier est bien un TSV
+    if not seed_file.name.endswith((".tsv", ".txt")):
+        return JsonResponse({"error": "Only TSV and TXT files are allowed"}, status=400)
+
+    # Définir le chemin de destination (racine du projet)
+    new_filename = "seeds.tsv"
+    seeds_path = os.path.join(current_zip_dir, new_filename)
+
+    # Sauvegarder le fichier à la racine du projet
+    with open(seeds_path, "wb") as f:
+        f.write(seed_file.read())
+
+    # Répondre avec un code 200 (OK)
+    return JsonResponse({"message": "Seed file uploaded successfully"}, status=200)
+
+@api_view(["POST"])
 def getGraph(request):
     """
     Prends des arguments, lance le itRWR et renvoie le graphe resultant
@@ -161,13 +189,36 @@ def test_api(request):
 @api_view(['POST'])
 def getMultipatientGraph(request):
     """
-    Vue pour tester la génération d'un graphe multiplex à partir de données multipatients.
-    """
-    # Ici, vous pouvez ajouter la logique pour générer le graphe multiplex à partir des données multipatients
-    # Par exemple, vous pouvez lire les données depuis un fichier, les traiter et créer un graphe multiplex
+    Prends des arguments, lance le itRWR sur plusieurs patients avec toutes leurs seeds et renvoie les graphes resultants
+    dico_patient_seeds : dictionnaire patient -> liste de seeds {str: [str]}
+    steps : nombre d'iterations int
+    top : nombre de noeuds par couche int
+    restart : restart probabilite de depart float
+    user : user str
+    """ 
+    data = request.data
+    dico_patient_seeds = data.get("dico_patient_seeds", {})
+    nb_iterations = data.get("steps", 5)
+    nb_nodes_per_layer = data.get("top", 10)
+    restart = data.get("restart", 0.7)
+    user = data.get("user", "user")
+    
+    try:
+        nb_iterations = int(nb_iterations)
+        nb_nodes_per_layer = int(nb_nodes_per_layer)
+        restart = float(restart)
+    except ValueError:
+        return Response({"error": "Invalid parameters"}, status=400)
+    
+    # Run the itRWR algorithm and set the result to an interactive graph figure for plotly
+    try:
+        figs = run_itRWR_multipatient(log_zip_dir, input_zip_path, result_dir, dico_patient_seeds, nb_iterations, nb_nodes_per_layer, restart, user)
+    except ValueError as exc:
+        return Response({"error": str(exc)}, status=400)
 
-    # Pour l'instant, nous allons simplement retourner une réponse de test
-    return Response({"message": "Multipatient graph generated successfully!"})
+    print("Done !")
+
+    return Response([fig.to_dict() for fig in figs.values()])
 
 def download_zip(request, id):
 

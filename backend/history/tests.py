@@ -4,6 +4,10 @@ from rest_framework.test import APIClient
 from history.models import GraphHistory
 
 
+# ──────────────────────────────────────────────
+# Tests issus de sprint3 (HEAD)
+# ──────────────────────────────────────────────
+
 class GraphHistoryModelTest(TestCase):
     """Tests unitaires sur le modèle GraphHistory."""
 
@@ -15,7 +19,6 @@ class GraphHistoryModelTest(TestCase):
     def test_str_without_title_uses_date(self):
         """__str__ retourne une chaîne avec la date quand le titre est None."""
         g = GraphHistory.objects.create(title=None)
-        # Doit contenir quelque chose (pas vide, pas None)
         self.assertTrue(len(str(g)) > 0)
 
     def test_created_at_auto_set(self):
@@ -90,7 +93,6 @@ class GraphHistoryListAPITest(TestCase):
         response = self.client.get("/api/graph-histories/")
         entry = response.json()[0]
         created_at = entry["created_at"]
-        # Vérifie qu'on a une chaîne qui ressemble à une date ISO
         self.assertIn("T", created_at)
         self.assertIn("-", created_at)
 
@@ -196,10 +198,7 @@ class GraphHistoryDeleteAPITest(TestCase):
         )
 
     def test_delete_existing_returns_200_or_404(self):
-        """DELETE sur une entrée existante.
-        Peut retourner 404 si le ZIP n'existe pas, c'est acceptable.
-        L'important : pas de 500.
-        """
+        """DELETE sur une entrée existante. Pas de 500."""
         response = self.client.delete(f"/history/graph/{self.g.id}/delete/")
         self.assertIn(response.status_code, [200, 404])
 
@@ -214,7 +213,6 @@ class GraphHistoryDeleteAPITest(TestCase):
         log_zip_dir = os.path.join(settings.BASE_DIR, "samples", "log_zip")
         os.makedirs(log_zip_dir, exist_ok=True)
         fake_zip = os.path.join(log_zip_dir, f"fake_folder#{self.g.id}.zip")
-        # Crée un vrai fichier ZIP vide
         import zipfile
         with zipfile.ZipFile(fake_zip, "w"):
             pass
@@ -248,7 +246,68 @@ class GraphHistoryListGraphsAPITest(TestCase):
         self.assertIsInstance(response.json(), list)
 
 
+<<<<<<< HEAD
 
+=======
+# ──────────────────────────────────────────────
+# Tests issus de B2-historique-graphes
+# ──────────────────────────────────────────────
+
+class GraphHistoryDetailAPITest(TestCase):
+    """
+    Tests sur l'endpoint GET /api/graph-histories/<id>/
+    Vérifie la récupération d'un graphe unique par son ID.
+    """
+
+    def setUp(self):
+        self.client = APIClient()
+        self.g = GraphHistory.objects.create(
+            title="Graphe Patient A",
+            user="docteur1",
+            graph_json={"data": [{"type": "scatter"}], "layout": {"title": "test"}},
+            parameters={"Seeds": ["GeneA", "GeneB"], "Iterations": 3, "Restart (%)": 0.7}
+        )
+
+    def test_detail_id_valide_retourne_200(self):
+        """Un ID valide retourne un statut 200."""
+        response = self.client.get(f"/api/graph-histories/{self.g.id}/")
+        self.assertEqual(response.status_code, 200)
+
+    def test_detail_id_invalide_retourne_404(self):
+        """Un ID inexistant retourne un statut 404."""
+        response = self.client.get("/api/graph-histories/99999/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_contient_champs_requis(self):
+        """La réponse contient tous les champs attendus par le frontend."""
+        response = self.client.get(f"/api/graph-histories/{self.g.id}/")
+        data = response.json()
+        for field in ["id", "user", "title", "created_at", "graph_json", "parameters"]:
+            self.assertIn(field, data)
+
+    def test_detail_graph_json_correct(self):
+        """Le graph_json retourné correspond bien à celui stocké en base."""
+        response = self.client.get(f"/api/graph-histories/{self.g.id}/")
+        data = response.json()
+        self.assertEqual(data["graph_json"], self.g.graph_json)
+
+    def test_detail_parameters_multi_seeds(self):
+        """
+        Cas d'usage B2 : un graphe généré avec plusieurs seeds (multi-patients)
+        doit avoir ses paramètres correctement retournés.
+        """
+        response = self.client.get(f"/api/graph-histories/{self.g.id}/")
+        data = response.json()
+        self.assertIn("Seeds", data["parameters"])
+        self.assertIsInstance(data["parameters"]["Seeds"], list)
+        self.assertEqual(len(data["parameters"]["Seeds"]), 2)
+
+    def test_detail_titre_correct(self):
+        """Le titre retourné correspond au graphe demandé."""
+        response = self.client.get(f"/api/graph-histories/{self.g.id}/")
+        data = response.json()
+        self.assertEqual(data["title"], "Graphe Patient A")
+>>>>>>> c2eed03e00e289b18d0ccfe12f270b6f242b0218
 
 
 if __name__ == "__main__":
