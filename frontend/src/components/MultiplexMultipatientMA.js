@@ -77,7 +77,6 @@ function MultiplexMultipatientMA() {
                 setLoading(false);
             }
         }
-
     };
 
     return (
