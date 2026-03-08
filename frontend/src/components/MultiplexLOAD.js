@@ -90,7 +90,7 @@ function MultiplexLOAD() {
         const { tsvDict } = await extractZipFiles(file);
         console.log("dict:", tsvDict);
 
-        navigate("/multiplex/couche", {
+        navigate("/multiplex/type_choice", {
           state: { tsvDict: tsvDict },
         });
       } catch (error) {

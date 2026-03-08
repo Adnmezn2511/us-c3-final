@@ -5,7 +5,9 @@ from .views import (
     layers_list,
     unique_nodes,
     upload_zip,
+    upload_seed,
     getGraph,
+    getMultipatientGraph,
     test_api,
     download_zip
 )
@@ -16,7 +18,9 @@ urlpatterns = [
     path('api/multiplexes/<str:multiplex_name>/layers/', layers_list, name='layers_list'),
     path('api/multiplexes/<str:multiplex_name>/layers/<str:layer_name>/nodes/', unique_nodes, name='unique_nodes'),
     path("upload-zip", upload_zip, name="upload_zip"),
+    path("upload-seed", upload_seed, name="upload-seed"),
     path("graph/", getGraph),
+    path("graph/multipatient/", getMultipatientGraph, name="get_multipatient_graph"),
     path("test/", test_api),
     path('download-zip/<int:id>/', download_zip, name='download_zip'),
 ]

@@ -36,6 +36,43 @@ async function GraphJson(seeds, steps, top, restart, user, title) {
     }
 }
 
+/**
+ * Get results graphs of the multi-patient itRWR
+ * @url /graph/multipatient/
+ * @param {{String: [String]}} seeds - The dictionary of seeds for each patient.
+ * @param {int} nb_iterations - The numbers of iteration.
+ * @param {int} top - The numbers of node show per layer.
+ * @param {float} restart - The restart probability.
+ * @returns The graph of the result of itRWR in html format.
+ */
+async function MultipatientGraphJson(seeds, steps, top, restart, user) {
+    try {
+        console.log("Calling MultipatientGraphJson with:" + JSON.stringify(seeds) + ", " + steps + ", " + top + ", " + restart + ", " + user);
+        const response = await fetch(apiUrl + 'graph/multipatient/', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                dico_patient_seeds: seeds,
+                steps: steps,
+                top: top,
+                restart: restart,
+                user: user,
+            }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data;
+
+    } catch (error) {
+        console.error("Error fetching multipatient graph JSON:", error);
+    }
+}
+
+
 // Exemple simple de fonction pour tester l'API
 async function testapi() {
     try {
@@ -76,6 +113,32 @@ async function uploadFile(file) {
         return await response.json();
     } catch (error) {
         console.error("Error uploading file:", error);
+        throw error;
+    }
+}
+
+/**
+ * Upload a TSV seeds file
+ * @url /upload-seed
+ * @param {File} file - The TSV file to upload.
+ * @returns nothing
+ */
+async function uploadSeedFile(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+        const response = await fetch(apiUrl + "upload-seed", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!response.ok) {
+            throw new Error(`Upload failed: ${response.statusText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error("Error uploading seed file:", error);
         throw error;
     }
 }
@@ -140,4 +203,4 @@ async function deleteGraph(id) {
         console.error('Error:', err);
     }
 }
-export { GraphJson, testapi, uploadFile, downloadZip, getHistory, deleteGraph };
+export { GraphJson, MultipatientGraphJson, testapi, uploadFile, uploadSeedFile, downloadZip, getHistory, deleteGraph };
